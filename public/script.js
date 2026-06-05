@@ -344,4 +344,32 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+
+  // Tool Categories filtering logic
+  const categoryFilters = document.querySelectorAll('.filter-btn');
+  const toolCards = document.querySelectorAll('.tool-showcase-card');
+
+  categoryFilters.forEach(filterBtn => {
+    filterBtn.addEventListener('click', () => {
+      // Toggle active style
+      categoryFilters.forEach(btn => btn.classList.remove('active'));
+      filterBtn.classList.add('active');
+
+      const filterVal = filterBtn.getAttribute('data-filter');
+
+      toolCards.forEach(card => {
+        const cardCat = card.getAttribute('data-category');
+        if (filterVal === 'all' || cardCat === filterVal) {
+          card.style.display = 'block';
+          card.style.opacity = '0';
+          setTimeout(() => {
+            card.style.transition = 'opacity 0.3s ease';
+            card.style.opacity = '1';
+          }, 50);
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
 });

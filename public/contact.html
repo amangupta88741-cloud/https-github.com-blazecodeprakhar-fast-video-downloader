@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact Us - AllVideoDownloader</title>
-  <meta name="description" content="Get in touch with the AllVideoDownloader support team. Reach out for DMCA takedowns, support, feature requests, or general inquiries.">
+  <title>Contact Us - FreeMediaKit</title>
+  <meta name="description" content="Get in touch with the FreeMediaKit support team. Reach out for DMCA takedowns, support, feature requests, or general inquiries.">
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Fonts -->
@@ -201,7 +201,7 @@
             </defs>
           </svg>
         </div>
-        <span class="logo-text">AllVideo<span class="logo-accent">Downloader</span></span>
+        <span class="logo-text">FreeMedia<span class="logo-accent">Kit</span></span>
       </div>
       <div class="header-actions">
         <span class="tagline-badge">Fast & Free</span>
@@ -227,20 +227,25 @@
 
         <div class="contact-grid">
           <!-- Contact Form -->
-          <form id="contactForm" onsubmit="handleContactSubmit(event)">
+          <form id="contactForm">
+            <input type="hidden" name="access_key" value="faef89c1-43c1-4a64-9deb-b5a2e6cf5bc9">
+            <input type="hidden" name="from_name" value="FreeMediaKit Support">
+            <input type="hidden" name="subject" value="New Contact Form Submission">
+            <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
+
             <div class="form-group">
               <label for="fullName">Full Name</label>
-              <input type="text" id="fullName" class="form-input" required placeholder="Enter your full name">
+              <input type="text" id="fullName" name="name" class="form-input" required placeholder="Enter your full name">
             </div>
             
             <div class="form-group">
               <label for="emailAddr">Email Address</label>
-              <input type="email" id="emailAddr" class="form-input" required placeholder="name@example.com">
+              <input type="email" id="emailAddr" name="email" class="form-input" required placeholder="name@example.com">
             </div>
 
             <div class="form-group">
               <label for="subjectSelect">Subject</label>
-              <select id="subjectSelect" class="form-select" required>
+              <select id="subjectSelect" name="subject_type" class="form-select" required>
                 <option value="Support">General Support / Help</option>
                 <option value="Bug">Bug Report</option>
                 <option value="Feature">Feature Request</option>
@@ -251,11 +256,11 @@
 
             <div class="form-group">
               <label for="msgContent">Message</label>
-              <textarea id="msgContent" class="form-textarea" required placeholder="Type your message details here..."></textarea>
+              <textarea id="msgContent" name="message" class="form-textarea" required placeholder="Type your message details here..."></textarea>
             </div>
 
-            <button type="submit" class="btn-submit">
-              <span>Send Message</span>
+            <button type="submit" class="btn-submit" id="submitBtn">
+              <span class="btn-text">Send Message</span>
               <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             </button>
           </form>
@@ -265,7 +270,7 @@
             <div class="info-card">
               <h3>Direct Email Support</h3>
               <p>For urgent matters or direct business inquiries, please drop us an email at:</p>
-              <a href="mailto:support@allvideodownloader.com" class="info-email">support@allvideodownloader.com</a>
+              <a href="mailto:support@freemediakit.com" class="info-email">support@freemediakit.com</a>
             </div>
 
             <div class="info-card">
@@ -284,30 +289,61 @@
   </main>
 
   <script>
-    function handleContactSubmit(event) {
-      event.preventDefault();
-      
-      // Get values
-      const name = document.getElementById('fullName').value;
-      const email = document.getElementById('emailAddr').value;
-      const subject = document.getElementById('subjectSelect').value;
-      const message = document.getElementById('msgContent').value;
-      
-      console.log('Sending message:', { name, email, subject, message });
-      
-      // Display success alert
-      const alert = document.getElementById('contactAlert');
+    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const form = e.target;
+      const submitBtn = document.getElementById('submitBtn');
+      const btnText = submitBtn.querySelector('.btn-text');
+      const alertBox = document.getElementById('contactAlert');
       const alertMsg = document.getElementById('contactAlertMsg');
+
+      const formData = new FormData(form);
       
-      alertMsg.textContent = `Thank you, ${name}! Your message regarding "${subject}" has been successfully sent. Our support team will respond to ${email} shortly.`;
-      alert.classList.remove('hidden');
-      
-      // Reset form
-      document.getElementById('contactForm').reset();
-      
-      // Scroll to alert
-      alert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+      // Customize email subject with site name and sender name
+      const nameVal = formData.get('name');
+      const subjectTypeVal = formData.get('subject_type');
+      formData.set('subject', `FreeMediaKit Support Inquiry from ${nameVal} [${subjectTypeVal}]`);
+
+      // Loading state
+      btnText.textContent = "Sending Message...";
+      submitBtn.disabled = true;
+      alertBox.classList.add('hidden');
+
+      try {
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          // Success style
+          alertBox.style.background = 'rgba(0, 230, 118, 0.1)';
+          alertBox.style.borderColor = 'rgba(0, 230, 118, 0.25)';
+          alertBox.style.color = '#00e676';
+          alertMsg.textContent = `Success! Your message has been sent. Our team will contact you back shortly.`;
+          form.reset();
+        } else {
+          // Error style
+          alertBox.style.background = 'rgba(255, 23, 68, 0.1)';
+          alertBox.style.borderColor = 'rgba(255, 23, 68, 0.25)';
+          alertBox.style.color = '#ff5252';
+          alertMsg.textContent = `Error: ${data.message || 'Failed to submit form. Please check details.'}`;
+        }
+      } catch (error) {
+        alertBox.style.background = 'rgba(255, 23, 68, 0.1)';
+        alertBox.style.borderColor = 'rgba(255, 23, 68, 0.25)';
+        alertBox.style.color = '#ff5252';
+        alertMsg.textContent = "Something went wrong. Please try again.";
+      } finally {
+        alertBox.classList.remove('hidden');
+        alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        btnText.textContent = "Send Message";
+        submitBtn.disabled = false;
+      }
+    });
   </script>
 
   <!-- Footer -->
@@ -319,7 +355,7 @@
           <path d="M16 7v11M11 13.5l5 5 5-5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M8 22.5h16" stroke="#fff" stroke-width="2.5" stroke-linecap="round" />
         </svg>
-        <span>AllVideoDownloader</span>
+        <span>FreeMediaKit</span>
       </div>
       <div class="footer-links">
         <a href="/#how-to">How it Works</a>
@@ -329,7 +365,7 @@
         <a href="privacy.html">Privacy Policy</a>
         <a href="contact.html">Contact Us</a>
       </div>
-      <p class="copyright">&copy; 2026 AllVideoDownloader. All rights reserved. This product is not affiliated with, sponsored by, or endorsed by Instagram or Meta Inc.</p>
+      <p class="copyright">&copy; 2026 FreeMediaKit. All rights reserved. This product is not affiliated with, sponsored by, or endorsed by Instagram or Meta Inc.</p>
     </div>
   </footer>
 </body>

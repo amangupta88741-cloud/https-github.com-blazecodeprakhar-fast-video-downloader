@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <title>Free Online Image Compressor — Compress PNG JPG WebP | FreeMediaKit</title>
+  <meta name="description" content="Compress your images online instantly. Support for PNG, JPG, JPEG, and WebP formats. Optimize file sizes client-side securely. Quality slider, live previews, and fast download.">
+  <meta name="theme-color" content="#100b16">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css?v=1.4">
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="app-header">
+    <div class="header-container">
+      <a href="/" class="logo-area" id="logo-area" style="text-decoration: none; color: inherit;">
+        <div class="logo-icon-wrap">
+          <svg class="logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1" y="1" width="30" height="30" rx="8" fill="url(#logo-grad)" />
+            <path d="M16 7v11M11 13.5l5 5 5-5" stroke="#ffffff" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8 22.5h16" stroke="#ffffff" stroke-width="2.75" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff007f" />
+                <stop offset="100%" stop-color="#7f00ff" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">FreeMedia<span class="logo-accent">Kit</span></span>
+      </a>
+      
+      <input type="checkbox" id="menu-toggle" class="menu-toggle-checkbox" style="display: none;">
+      
+      <label for="menu-toggle" class="hamburger-btn">
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+      </label>
+
+      <nav class="header-nav">
+        <a href="/" class="nav-link">Downloader</a>
+        <a href="/thumbnail-downloader" class="nav-link">Thumbnail</a>
+        <a href="/video-to-mp3" class="nav-link">Video to MP3</a>
+        <a href="/image-compressor" class="nav-link active">Compressor</a>
+        <a href="/ai-caption-generator" class="nav-link">AI Captions</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="tagline-badge">Fast & Free</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Hero / Input Section -->
+    <section class="downloader-section">
+      <div class="main-container">
+        <div class="hero-content">
+          <h1 class="hero-title">Image Compressor</h1>
+          <p class="hero-subtitle">Optimize and compress PNG, JPG, JPEG, and WebP images. Reduce file sizes up to 90% without losing quality. 100% private, local browser processing.</p>
+        </div>
+
+        <!-- Downloader Box -->
+        <div class="input-card">
+          <!-- File Drop Area -->
+          <div class="dropzone-container" id="dropzone">
+            <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div style="font-size: 1.1rem; font-weight: 700;">Drag & drop your image here</div>
+            <div style="color: var(--text-muted); font-size: 0.9rem;">Supports PNG, JPG, JPEG, and WebP (Max 15MB)</div>
+            <button class="paste-btn" style="margin-top: 0.5rem;" onclick="document.getElementById('fileInput').click()">Browse File</button>
+            <input type="file" id="fileInput" accept="image/*" class="hidden">
+          </div>
+
+          <!-- Alert Container -->
+          <div class="alert-box hidden" id="alertBox">
+            <div class="alert-content">
+              <span id="alertIconWrap">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </span>
+              <span class="alert-message" id="alertMessage">An error occurred. Please try again.</span>
+            </div>
+            <button class="alert-close" id="alertClose">&times;</button>
+          </div>
+
+          <!-- Controls (Visible only after image upload) -->
+          <div class="compressor-controls hidden" id="compressorControls">
+            <div class="control-group">
+              <div class="control-label">
+                <span>Compression Quality</span>
+                <span id="qualityVal">80%</span>
+              </div>
+              <input type="range" id="qualityRange" class="control-input-range" min="1" max="100" value="80">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">Target Format</div>
+              <select id="formatSelect" class="select-dropdown">
+                <option value="original">Keep Original Format</option>
+                <option value="image/jpeg">Convert to JPEG</option>
+                <option value="image/png">Convert to PNG</option>
+                <option value="image/webp">Convert to WebP</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result / Comparison Card -->
+        <div class="result-card hidden" id="resultCard">
+          <div class="result-header">
+            <div class="creator-avatar" style="background: var(--success-gradient);">
+              <span id="reductionPercent">-0%</span>
+            </div>
+            <div class="creator-info">
+              <h3 class="creator-username" id="fileName">image.jpg</h3>
+              <p class="source-tag" id="reductionInfo">Saved 0 KB of data</p>
+            </div>
+            <div class="badge-status" id="compressStatus">Optimized</div>
+          </div>
+          
+          <div class="result-body">
+            <!-- Comparison Grid -->
+            <div class="compressor-comparison">
+              <!-- Original -->
+              <div class="comparison-card">
+                <h4>Original Image</h4>
+                <div class="comparison-size" id="originalSize">0 KB</div>
+                <div class="comparison-preview-wrap">
+                  <img id="originalPreview" alt="Original Preview">
+                </div>
+              </div>
+              <!-- Compressed -->
+              <div class="comparison-card" style="border-color: rgba(0, 230, 118, 0.25);">
+                <h4 style="color: #00e676;">Compressed Image</h4>
+                <div class="comparison-size" id="compressedSize" style="color: #00e676;">0 KB</div>
+                <div class="comparison-preview-wrap">
+                  <img id="compressedPreview" alt="Compressed Preview">
+                </div>
+              </div>
+            </div>
+
+            <!-- Download Button -->
+            <button id="downloadCompressedBtn" class="btn-download-media" style="width: 100%; padding: 1.1rem; font-size: 1.05rem;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download Compressed Image</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Why Local processing Section -->
+    <section class="how-to-section" id="why-local">
+      <div class="section-container">
+        <h2 class="section-title">Why Use Our Image Compressor?</h2>
+        <p class="section-subtitle">A high-performance offline compression tool designed with your privacy in mind.</p>
+        
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">🔒</div>
+            <h3 class="step-title">100% Private & Secure</h3>
+            <p class="step-desc">Your images are processed locally within your web browser. Nothing is uploaded to our servers, keeping your private data completely safe.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">⚡</div>
+            <h3 class="step-title">Lightning Fast</h3>
+            <p class="step-desc">Powered by HTML5 Canvas technology, compression happens instantly on your own GPU/CPU without queue waits or bandwidth delays.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">💎</div>
+            <h3 class="step-title">Lossless Optimization</h3>
+            <p class="step-desc">Advanced browser canvas scaling algorithms ensure the smallest possible file size with visual fidelity indistinguishable from the original.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <svg class="footer-logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="30" height="30" rx="8" stroke="#fff" stroke-width="2.5" />
+          <path d="M16 7v11M11 13.5l5 5 5-5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M8 22.5h16" stroke="#fff" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+        <span>FreeMediaKit</span>
+      </div>
+      <div class="footer-links">
+        <a href="#why-local">Why local?</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="contact.html">Contact Us</a>
+      </div>
+      <p class="copyright">&copy; 2026 FreeMediaKit. All rights reserved. Your files are processed locally and never touch our servers.</p>
+    </div>
+  </footer>
+
+  <script src="image-compressor.js"></script>
+</body>
+</html>

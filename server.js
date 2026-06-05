@@ -8,6 +8,47 @@ const qs = require('qs');
 const { spawn } = require('child_process');
 const ffmpegInstaller = require('@ffmpeg-installer/ffmpeg');
 const ffmpegPath = ffmpegInstaller.path;
+const multer = require('multer');
+
+// Manually load environment variables from .env file if it exists
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+  const envContent = fs.readFileSync(envPath, 'utf8');
+  envContent.split('\n').forEach(line => {
+    const match = line.match(/^\s*([\w.-]+)\s*=\s*(.*)?\s*$/);
+    if (match) {
+      const key = match[1];
+      let value = match[2] || '';
+      if (value.startsWith('"') && value.endsWith('"')) {
+        value = value.slice(1, -1);
+      } else if (value.startsWith("'") && value.endsWith("'")) {
+        value = value.slice(1, -1);
+      }
+      process.env[key] = value.trim();
+    }
+  });
+}
+
+// Configure upload directory and storage for video-to-mp3 uploads
+const uploadDir = path.join(__dirname, 'temp_uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    cb(null, `upload_${Date.now()}_${Math.random().toString(36).substr(2, 9)}${path.extname(file.originalname)}`);
+  }
+});
+
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 300 * 1024 * 1024 } // 300 MB limit
+});
+
 
 // Import downloader packages
 const SnapInsta = require('snapinsta');
@@ -40,67 +81,67 @@ const seoConfig = {
   '/reels-downloader': {
     title: 'Instagram Reels Downloader — Save Reels in HD MP4 Free',
     description: 'Download Instagram Reels for free in HD MP4 quality. No watermark, no login needed. Works on Android, iPhone and PC. Fast and secure Reels downloader.',
-    canonical: 'https://allvideodownloader.com/reels-downloader',
+    canonical: 'https://freemediakit.com/reels-downloader',
     page: 'reels'
   },
   '/video-downloader': {
     title: 'Instagram Video Downloader — Download Instagram Videos HD',
     description: 'Download Instagram videos in HD quality without watermark. Save Instagram videos to your phone or PC. Free, fast and no login required.',
-    canonical: 'https://allvideodownloader.com/video-downloader',
+    canonical: 'https://freemediakit.com/video-downloader',
     page: 'video'
   },
   '/story-saver': {
     title: 'Instagram Story Downloader — Save Stories Before They Expire',
     description: 'Save Instagram Stories before they disappear after 24 hours. Download Stories anonymously in original quality. No login required.',
-    canonical: 'https://allvideodownloader.com/story-saver',
+    canonical: 'https://freemediakit.com/story-saver',
     page: 'stories'
   },
   '/highlights-downloader': {
     title: 'Instagram Highlights Downloader — Save Highlights Free',
     description: 'Download Instagram story highlights and covers in original quality. Fast, free, and no login required.',
-    canonical: 'https://allvideodownloader.com/highlights-downloader',
+    canonical: 'https://freemediakit.com/highlights-downloader',
     page: 'stories'
   },
   '/photo-downloader': {
     title: 'Instagram Photo Downloader — Download Instagram Photos Free',
     description: 'Download Instagram photos, multi-photo posts, and carousel slides in original high-resolution online. Free, fast and no login required.',
-    canonical: 'https://allvideodownloader.com/photo-downloader',
+    canonical: 'https://freemediakit.com/photo-downloader',
     page: 'photo'
   },
   '/youtube-downloader': {
     title: 'YouTube Video Downloader — Download YouTube Videos Free MP4',
     description: 'Download YouTube videos in 1080p, 720p, 480p MP4 format for free. Fast YouTube video downloader. Works on all devices. No software needed.',
-    canonical: 'https://allvideodownloader.com/youtube-downloader',
+    canonical: 'https://freemediakit.com/youtube-downloader',
     page: 'ytshorts'
   },
   '/youtube-mp3': {
     title: 'YouTube to MP3 Converter — Download YouTube Audio Free 320kbps',
     description: 'Convert and download YouTube videos to MP3 in 320kbps quality. Free YouTube MP3 converter. No registration. Works on Android, iPhone and PC.',
-    canonical: 'https://allvideodownloader.com/youtube-mp3',
+    canonical: 'https://freemediakit.com/youtube-mp3',
     page: 'ytshorts'
   },
   '/youtube-shorts-downloader': {
     title: 'YouTube Shorts Downloader — Download YT Shorts Free',
     description: 'Download YouTube Shorts videos online in HD MP4 quality. Fast, free, and no login required. Save YouTube Shorts to your phone or PC.',
-    canonical: 'https://allvideodownloader.com/youtube-shorts-downloader',
+    canonical: 'https://freemediakit.com/youtube-shorts-downloader',
     page: 'ytshorts'
   },
   '/tiktok-downloader': {
     title: 'TikTok Downloader — Download TikTok Videos Without Watermark',
     description: 'Download TikTok videos without watermark in HD quality for free. Fast, easy, and works on Android, iPhone and PC. No registration required.',
-    canonical: 'https://allvideodownloader.com/tiktok-downloader',
+    canonical: 'https://freemediakit.com/tiktok-downloader',
     page: 'all'
   },
   '/facebook-downloader': {
     title: 'Facebook Video Downloader — Save FB Videos in HD Free',
     description: 'Download Facebook videos in HD quality online. Free, fast, and secure. Works on mobile, tablet, and desktop. No software install required.',
-    canonical: 'https://allvideodownloader.com/facebook-downloader',
+    canonical: 'https://freemediakit.com/facebook-downloader',
     page: 'all'
   },
   '/twitter-downloader': {
     title: 'Twitter Video Downloader — Download X/Twitter Videos MP4',
     description: 'Download Twitter (X) videos and GIFs in MP4 format online for free. Save Twitter media to your phone or PC with ease.',
-    canonical: 'https://allvideodownloader.com/twitter-downloader',
+    canonical: 'https://freemediakit.com/twitter-downloader',
     page: 'all'
   }
 };
@@ -146,6 +187,23 @@ app.get('/terms-of-service', (req, res) => {
 
 app.get('/contact', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'contact.html'));
+});
+
+// Map routes for the new tools
+app.get('/thumbnail-downloader', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'thumbnail-downloader.html'));
+});
+
+app.get('/video-to-mp3', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'video-to-mp3.html'));
+});
+
+app.get('/image-compressor', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'image-compressor.html'));
+});
+
+app.get('/ai-caption-generator', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'ai-caption-generator.html'));
 });
 
 app.get('/dmca', (req, res) => {
@@ -269,8 +327,110 @@ async function resolveInstagramGraphQL(url) {
   }
 }
 
+// Resolve Instagram content using yt-dlp with authentication support (Cookies or Session ID)
+async function resolveInstagramStoryYtDlp(url) {
+  // Check if cookies file exists (using relative path to avoid spaces in arguments)
+  const hasLocalCookies = fs.existsSync('./instagram_cookies.txt');
+  const sessionId = process.env.INSTAGRAM_SESSION_ID;
+  
+  let tempCookiesPath = null;
+  const opts = {
+    dumpSingleJson: true,
+    noWarnings: true,
+    noCheckCertificates: true,
+    preferFreeFormats: true,
+    noCacheDir: true,
+    noConfig: true
+  };
+
+  if (hasLocalCookies) {
+    console.log('[Downloader] Found instagram_cookies.txt in root. Using it for yt-dlp.');
+    opts.cookies = './instagram_cookies.txt';
+  } else if (sessionId) {
+    console.log('[Downloader] Found INSTAGRAM_SESSION_ID in env. Generating temporary cookies file.');
+    // Generate Netscape format cookies content
+    const cookiesContent = `# Netscape HTTP Cookie File
+# This is a temporary file generated dynamically by FreeMediaKit
+.instagram.com	TRUE	/	TRUE	2000000000	sessionid	${sessionId}
+`;
+    tempCookiesPath = './temp_cookies.txt';
+    fs.writeFileSync(tempCookiesPath, cookiesContent, 'utf8');
+    opts.cookies = tempCookiesPath;
+  } else {
+    // No credentials provided
+    return null;
+  }
+
+  try {
+    console.log('[Downloader] Spawning yt-dlp authenticated request for:', url);
+    const info = await youtubedl(url, opts);
+    
+    // Clean up temporary cookies file if it was created
+    if (tempCookiesPath && fs.existsSync(tempCookiesPath)) {
+      try { fs.unlinkSync(tempCookiesPath); } catch (e) {}
+    }
+
+    if (info) {
+      console.log('[Downloader] yt-dlp resolved media successfully!');
+      const mediaItems = [];
+      
+      const isPlaylist = info._type === 'playlist' || info.entries;
+      if (isPlaylist && info.entries) {
+        info.entries.forEach(entry => {
+          mediaItems.push({
+            url: entry.url,
+            type: entry.vcodec && entry.vcodec !== 'none' ? 'video' : 'image',
+            thumbnail: entry.thumbnail || entry.url
+          });
+        });
+      } else {
+        mediaItems.push({
+          url: info.url,
+          type: info.vcodec && info.vcodec !== 'none' ? 'video' : 'image',
+          thumbnail: info.thumbnail || info.url
+        });
+      }
+
+      let username = info.uploader || 'instagram_user';
+      if (username === 'instagram' && info.webpage_url) {
+        const match = info.webpage_url.match(/instagram\.com\/stories\/([^\/]+)/);
+        if (match && match[1]) {
+          username = match[1];
+        }
+      }
+
+      return {
+        success: true,
+        source: 'Instagram Authenticated (yt-dlp)',
+        media: mediaItems,
+        postInfo: {
+          owner_username: username,
+          owner_fullname: username.charAt(0).toUpperCase() + username.slice(1),
+          owner_avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop',
+          caption: info.title || `Instagram Media from @${username}`
+        }
+      };
+    }
+  } catch (err) {
+    console.warn('[Downloader] Authenticated yt-dlp request failed:', err.message);
+    if (tempCookiesPath && fs.existsSync(tempCookiesPath)) {
+      try { fs.unlinkSync(tempCookiesPath); } catch (e) {}
+    }
+  }
+  return null;
+}
+
 // Downloader resolver function
 async function resolveInstagramLink(url) {
+  // If cookies or session ID are available, try the authenticated yt-dlp resolver first
+  if (fs.existsSync('./instagram_cookies.txt') || process.env.INSTAGRAM_SESSION_ID) {
+    const authResult = await resolveInstagramStoryYtDlp(url);
+    if (authResult) {
+      console.log('[Downloader] Authenticated yt-dlp resolver succeeded!');
+      return authResult;
+    }
+  }
+
   // 1. Try our custom GraphQL resolver first to retrieve full metadata (including Creator profile picture DP)
   const graphqlResult = await resolveInstagramGraphQL(url);
   if (graphqlResult) {
@@ -598,10 +758,64 @@ app.get('/api/proxy', async (req, res) => {
   }
 });
 
+// Video to MP3 Upload Conversion Endpoint (Max 300MB)
+app.post('/api/convert-upload', (req, res, next) => {
+  upload.single('video')(req, res, (err) => {
+    if (err) {
+      if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ success: false, error: 'File size exceeds the 300MB limit.' });
+      }
+      return res.status(400).json({ success: false, error: err.message || 'File upload failed.' });
+    }
+    next();
+  });
+}, async (req, res) => {
+  const file = req.file;
+  if (!file) {
+    return res.status(400).json({ success: false, error: 'No video file uploaded.' });
+  }
+
+  try {
+    const cleanName = file.originalname.replace(/\.[^/.]+$/, ""); // strip extension
+    const sanitized = cleanName.trim().replace(/[^\w\s-]/g, '').replace(/\s+/g, '_') || 'audio_track';
+    
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Content-Disposition', `attachment; filename="${sanitized}.mp3"`);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+
+    console.log(`[Upload Converter] Converting local upload to MP3 (320kbps): ${file.path}`);
+
+    const ffmpeg = spawn(ffmpegPath, [
+      '-i', file.path,
+      '-f', 'mp3',
+      '-ab', '320k', // 320kbps as requested
+      '-vn',
+      '-'
+    ]);
+
+    ffmpeg.stdout.pipe(res);
+
+    req.on('close', () => {
+      ffmpeg.kill();
+      fs.unlink(file.path, () => {});
+    });
+
+    ffmpeg.on('close', () => {
+      fs.unlink(file.path, () => {});
+    });
+  } catch (err) {
+    console.error('[Upload Conversion Error]:', err.message);
+    if (!res.headersSent) {
+      res.status(500).json({ success: false, error: 'Failed to convert video file.' });
+    }
+    fs.unlink(file.path, () => {});
+  }
+});
+
 // Start the server
 app.listen(PORT, () => {
   console.log(`===================================================`);
-  console.log(`  AllVideoDownloader & YT Shorts server is running!`);
+  console.log(`  FreeMediaKit & YT Shorts server is running!      `);
   console.log(`  Local URL: http://localhost:${PORT}             `);
   console.log(`===================================================`);
 });
