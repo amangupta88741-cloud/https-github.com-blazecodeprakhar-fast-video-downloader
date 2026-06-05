@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="fav-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff007f" />
+      <stop offset="100%" stop-color="#7f00ff" />
+    </linearGradient>
+  </defs>
+  <!-- Background Glow & Shadow effect using dual layers -->
+  <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#fav-grad)" />
+  <!-- Sleek Download Arrow Icon -->
+  <path d="M16 7v11M11 13.5l5 5 5-5" stroke="#ffffff" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <path d="M8 22.5h16" stroke="#ffffff" stroke-width="2.75" stroke-linecap="round" fill="none" />
+</svg>

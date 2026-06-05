@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /api/
+Disallow: /admin/
+Disallow: /tmp/
+
+Sitemap: https://allvideodownloader.com/sitemap.xml
